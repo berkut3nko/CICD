@@ -1,0 +1,10 @@
+*.o
+*.so
+*.a
+*.exe
+.vscode/
+build/
+**/build/
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake

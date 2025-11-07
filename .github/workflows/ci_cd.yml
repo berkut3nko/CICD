@@ -1,0 +1,38 @@
+name: C++ CI/CD Pipeline
+
+# Запускати цей процес при push в 'main' або при Pull Request до 'main'
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  build-and-test:
+    name: Build & Test (Debian Bookworm)
+    runs-on: ubuntu-latest
+
+    steps:
+    # Step 1: Get code from repository
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    # Step 2: Compile our Docker-iso from docker/Dockerfile
+    - name: Build Docker Image
+      run: docker build -t cpp-builder ./docker
+
+    # Step 3: Run solution and tests inside container
+    - name: Build and Run Tests in Docker
+      run: |
+        docker run --rm \
+          -v ${{ github.workspace }}:/app \
+          cpp-builder \
+          /bin/bash -c "
+            echo '--- Configuring CMake ---' &&
+            cmake -B build -S . &&
+            echo '--- Building Project ---' &&
+            cmake --build build &&
+            echo '--- Running Tests ---' &&
+            cd build &&
+            ctest --output-on-failure
+          "
